@@ -1,0 +1,187 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: /users/{userId}/saveSlots/{slotId}
+    // Document ID: slotId ('1', '2', or '3')
+    // Fields:
+    //   - ownerId: string (required, immutable, == userId)
+    //   - slot: int (required, immutable, 1..3 matching slotId)
+    //   - version: int (required, == 1)
+    //   - savedAt: int (required, > 0)
+    //   - stage: string (required, valid StageId)
+    //   - dialogue: string (required, <= 1000 chars)
+    //   - logs: list (required, <= 100 entries)
+    //   - seenLowGroups: list (required, <= 20 entries)
+    //   - seenHighGroups: list (required, <= 20 entries)
+    //   - pendingDraftJson: string (required, <= 100000 chars)
+    //   - snapJson: string (required, <= 350000 chars)
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidSlotId(slotId) {
+      return slotId in ['1', '2', '3'];
+    }
+
+    function hasOnlyValidSaveSlotFields(data) {
+      return data.keys().hasOnly([
+        'ownerId',
+        'slot',
+        'version',
+        'savedAt',
+        'stage',
+        'dialogue',
+        'logs',
+        'seenLowGroups',
+        'seenHighGroups',
+        'pendingDraftJson',
+        'snapJson'
+      ]) && data.keys().hasAll([
+        'ownerId',
+        'slot',
+        'version',
+        'savedAt',
+        'stage',
+        'dialogue',
+        'logs',
+        'seenLowGroups',
+        'seenHighGroups',
+        'pendingDraftJson',
+        'snapJson'
+      ]);
+    }
+
+    function isValidStage(stage) {
+      return stage in ['GREEN', 'RED', 'KORRINA', 'SAWYER', 'CYNTHIA', 'STEVEN', 'KUKUI', 'N', 'GIOVANNI', 'LYSANDRE', 'DUMMY'];
+    }
+
+    function isValidSaveSlot(data, userId, slotId) {
+      return hasOnlyValidSaveSlotFields(data) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.slot is int &&
+        ((slotId == '1' && data.slot == 1) ||
+         (slotId == '2' && data.slot == 2) ||
+         (slotId == '3' && data.slot == 3)) &&
+        data.version is int &&
+        data.version == 1 &&
+        data.savedAt is int &&
+        data.savedAt > 0 &&
+        data.stage is string &&
+        isValidStage(data.stage) &&
+        data.dialogue is string &&
+        data.dialogue.size() <= 1000 &&
+        data.logs is list &&
+        data.logs.size() <= 100 &&
+        data.seenLowGroups is list &&
+        data.seenLowGroups.size() <= 20 &&
+        data.seenHighGroups is list &&
+        data.seenHighGroups.size() <= 20 &&
+        data.pendingDraftJson is string &&
+        data.pendingDraftJson.size() <= 100000 &&
+        data.snapJson is string &&
+        data.snapJson.size() > 0 &&
+        data.snapJson.size() <= 350000;
+    }
+
+    match /users/{userId}/saveSlots/{slotId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidSlotId(slotId) &&
+        isValidSaveSlot(request.resource.data, userId, slotId);
+      allow update: if isOwner(userId) &&
+        isValidSlotId(slotId) &&
+        isValidSaveSlot(request.resource.data, userId, slotId) &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.slot == resource.data.slot;
+      allow delete: if isOwner(userId);
+    }
+
+    function hasOnlyValidMultiSaveSlotFields(data) {
+      return data.keys().hasOnly([
+        'ownerId',
+        'slot',
+        'version',
+        'savedAt',
+        'p1Name',
+        'p2Name',
+        'p1SetupJson',
+        'p2SetupJson',
+        'dialogue',
+        'logs',
+        'snapJson'
+      ]) && data.keys().hasAll([
+        'ownerId',
+        'slot',
+        'version',
+        'savedAt',
+        'p1Name',
+        'p2Name',
+        'p1SetupJson',
+        'p2SetupJson',
+        'dialogue',
+        'logs',
+        'snapJson'
+      ]);
+    }
+
+    function isValidMultiSaveSlot(data, userId, slotId) {
+      return hasOnlyValidMultiSaveSlotFields(data) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.slot is int &&
+        ((slotId == '1' && data.slot == 1) ||
+         (slotId == '2' && data.slot == 2) ||
+         (slotId == '3' && data.slot == 3)) &&
+        data.version is int &&
+        data.version == 1 &&
+        data.savedAt is int &&
+        data.savedAt > 0 &&
+        data.p1Name is string &&
+        data.p1Name.size() <= 80 &&
+        data.p2Name is string &&
+        data.p2Name.size() <= 80 &&
+        data.p1SetupJson is string &&
+        data.p1SetupJson.size() > 0 &&
+        data.p1SetupJson.size() <= 100000 &&
+        data.p2SetupJson is string &&
+        data.p2SetupJson.size() > 0 &&
+        data.p2SetupJson.size() <= 100000 &&
+        data.dialogue is string &&
+        data.dialogue.size() <= 1000 &&
+        data.logs is list &&
+        data.logs.size() <= 100 &&
+        data.snapJson is string &&
+        data.snapJson.size() > 0 &&
+        data.snapJson.size() <= 350000;
+    }
+
+    match /users/{userId}/multiSaveSlots/{slotId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidSlotId(slotId) &&
+        isValidMultiSaveSlot(request.resource.data, userId, slotId);
+      allow update: if isOwner(userId) &&
+        isValidSlotId(slotId) &&
+        isValidMultiSaveSlot(request.resource.data, userId, slotId) &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.slot == resource.data.slot;
+      allow delete: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

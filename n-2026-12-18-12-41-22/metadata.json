@@ -1,0 +1,6 @@
+{
+  "name": "포켓몬스터 배틀 - 그린 · 레드 · 난천 · N",
+  "description": "그린, 레드, 난천, N과 맞붙는 6 vs 6 턴제 포켓몬 배틀 RPG. 메가진화, 테라스탈, 유대변화 기믹과 화려한 기술 이펙트를 지원합니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

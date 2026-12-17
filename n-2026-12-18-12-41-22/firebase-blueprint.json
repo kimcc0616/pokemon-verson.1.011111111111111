@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "SaveSlot": {
+      "title": "SaveSlot",
+      "description": "A user's private Pokémon RPG battle checkpoint slot stored under their authenticated user namespace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the user who owns this save slot."
+        },
+        "slot": {
+          "type": "integer",
+          "description": "Slot number (1, 2, or 3)."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Save format schema version (1)."
+        },
+        "savedAt": {
+          "type": "integer",
+          "description": "Unix epoch timestamp in milliseconds when the save was created."
+        },
+        "stage": {
+          "type": "string",
+          "description": "Current battle stage identifier (GREEN, RED, KORRINA, SAWYER, CYNTHIA, STEVEN, KUKUI, N, GIOVANNI, LYSANDRE, DUMMY)."
+        },
+        "dialogue": {
+          "type": "string",
+          "description": "Current dialogue line shown in the battle panel."
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Recent battle log entries (capped at 80)."
+        },
+        "seenLowGroups": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "IDs of low-tier legendary draft groups already seen."
+        },
+        "seenHighGroups": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "IDs of high-tier legendary draft groups already seen."
+        },
+        "pendingDraftJson": {
+          "type": "string",
+          "description": "JSON-serialized pending legendary draft state, or empty string if none."
+        },
+        "snapJson": {
+          "type": "string",
+          "description": "JSON-serialized BattleSnapshot containing player team, enemy team, and battle state."
+        }
+      },
+      "required": [
+        "ownerId",
+        "slot",
+        "version",
+        "savedAt",
+        "stage",
+        "dialogue",
+        "logs",
+        "seenLowGroups",
+        "seenHighGroups",
+        "pendingDraftJson",
+        "snapJson"
+      ]
+    },
+    "MultiSaveSlot": {
+      "title": "MultiSaveSlot",
+      "description": "A user's private 2P Multi Battle checkpoint slot stored under their authenticated user namespace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the user who owns this save slot."
+        },
+        "slot": {
+          "type": "integer",
+          "description": "Slot number (1, 2, or 3)."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Save format schema version (1)."
+        },
+        "savedAt": {
+          "type": "integer",
+          "description": "Unix epoch timestamp in milliseconds when the save was created."
+        },
+        "p1Name": {
+          "type": "string",
+          "description": "Player 1 trainer name."
+        },
+        "p2Name": {
+          "type": "string",
+          "description": "Player 2 trainer name."
+        },
+        "p1SetupJson": {
+          "type": "string",
+          "description": "JSON-serialized Player 1 setup configuration."
+        },
+        "p2SetupJson": {
+          "type": "string",
+          "description": "JSON-serialized Player 2 setup configuration."
+        },
+        "dialogue": {
+          "type": "string",
+          "description": "Current dialogue line shown in the battle panel."
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Recent battle log entries (capped at 80)."
+        },
+        "snapJson": {
+          "type": "string",
+          "description": "JSON-serialized MultiBattleSnapshot containing both teams and battle state."
+        }
+      },
+      "required": [
+        "ownerId",
+        "slot",
+        "version",
+        "savedAt",
+        "p1Name",
+        "p2Name",
+        "p1SetupJson",
+        "p2SetupJson",
+        "dialogue",
+        "logs",
+        "snapJson"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saveSlots/{slotId}": {
+      "schema": {
+        "$ref": "#/entities/SaveSlot"
+      },
+      "description": "Private single battle save slots (slots 1, 2, 3) owned exclusively by the authenticated user."
+    },
+    "/users/{userId}/multiSaveSlots/{slotId}": {
+      "schema": {
+        "$ref": "#/entities/MultiSaveSlot"
+      },
+      "description": "Private multi battle save slots (slots 1, 2, 3) owned exclusively by the authenticated user."
+    }
+  }
+}
